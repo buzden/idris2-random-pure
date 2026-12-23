@@ -13,5 +13,8 @@ depends = base
 modules = Control.Monad.Random
         , Control.Monad.Random.Interface
         , Control.Monad.Random.Random
+        , Control.Monad.ModifyGen
+        , Control.Monad.ModifyGen.Interface
+        , Control.Monad.ModifyGen.WithGen
         , System.Random.Pure
         , System.Random.Pure.StdGen
