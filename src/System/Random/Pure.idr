@@ -4,6 +4,7 @@ import Control.Monad.State.Interface
 
 import Data.Bits
 import Data.Fin
+import Data.Vect
 
 %default total
 
@@ -203,6 +204,20 @@ Random Unit where
   randomR ((), ()) gen = map (const ()) $ next gen
   random gen = map (const ()) $ next gen
 
+
+export
+Random a => Random b => Random (a, b) where
+  random g =
+    let (g',  a) = random g in
+    let (g'', b) = random g' in
+    (g'', (a, b))
+
+  randomR (x, y) g =
+    let (g',  a) = randomR (fst x, fst y) g in
+    let (g'', b) = randomR (snd x, snd y) g' in
+    (g'', (a, b))
+
+
 export
 {n : Nat} -> Random (Fin $ S n) where
   random  = map (\x => natToFinLt x @{believe_me Oh}) . randomR (0, n)
@@ -216,3 +231,27 @@ export
 Random Char where
   random  = map cast . randomR {a=Bits64} (0, 0xfffff+0xffff+1)
   randomR = map cast .: randomR {a=Bits64} . mapHom cast
+
+
+export
+randomN : forall a, g. Random a => RandomGen g =>
+          (n : Nat) -> g -> (g, Vect n a)
+randomN Z g = (fst $ next g, [])
+randomN (S n) g =
+  let (g', a) = random g in
+    mapSnd (a ::) $ randomN n g'
+
+
+export
+randomRN : forall a, g, n. Random a => RandomGen g =>
+           (xs, ys : Vect n a) -> g -> (g, Vect n a)
+randomRN [] [] g = (fst $ next g, [])
+randomRN (x :: xs) (y :: ys) g =
+  let (g', v) = randomR (x, y) g in
+    mapSnd (v ::) $ randomRN xs ys g'
+
+
+export
+{n : Nat} -> Random a => Random (Vect n a) where
+  random = randomN n
+  randomR (a, b) = randomRN a b
