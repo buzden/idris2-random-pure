@@ -33,8 +33,8 @@ cmp gen = do
   let r1 = runRandom gen run1
   let r2 = runWithGen gen run2
   if r1 == r2
-     then print "OK"
-     else print "Error: \{show r1} ~= \{show r2}"
+     then putStrLn "OK"
+     else putStrLn "Error: \{show r1} ~= \{show r2}"
 
 
 main : IO ()
